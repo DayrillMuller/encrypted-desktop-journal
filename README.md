@@ -47,9 +47,11 @@ All files live in `~/.encrypted_journal/` (overridable via the `JOURNAL_DIR` env
 │   └── test_journal.py # Headless pytest suite (crypto, atomic writes, corruption, backups & rotation)
 ├── docs/
 │   └── screenshot.png  # Application screenshot preview
-├── main.py             # Desktop GUI entry point
-├── requirements.txt    # Pinned runtime and test dependencies
-├── LICENSE             # MIT License
+├── main.py                # Desktop GUI entry point
+├── build.py               # Cross-platform PyInstaller build & release packager
+├── requirements.txt       # Pinned runtime and test dependencies
+├── requirements-build.txt # Build dependencies (includes PyInstaller)
+├── LICENSE                # MIT License
 └── README.md
 ```
 
@@ -86,6 +88,36 @@ No display server is required to run the full crypto and storage test suite:
 ```bash
 pytest -v
 ```
+
+---
+
+## Building Standalone Binaries
+
+You can package the application into a standalone desktop bundle for GitHub Releases using PyInstaller. Because PyInstaller builds natively for the host operating system, run the build on Windows for `.exe` bundles, macOS for `.app` bundles, or Linux for Linux binaries.
+
+1. Install the build dependencies inside your virtual environment:
+
+```bash
+pip install -r requirements-build.txt
+```
+
+2. Run the cross-platform build script:
+
+```bash
+# Recommended: fast-startup windowed folder bundle (--onedir)
+python build.py
+
+# Optional: single-file windowed executable (--onefile)
+python build.py --onefile
+```
+
+3. Locate the packaged release archive in `release/`:
+
+```text
+release/EncryptedJournal-v1.0.0-<platform>-<arch>.zip
+```
+
+The build automatically bundles all `customtkinter` themes and JSON assets (`--collect-all customtkinter`), and the local vault always resolves safely to `~/.encrypted_journal/` (or `JOURNAL_DIR`) inside frozen binaries.
 
 ---
 
